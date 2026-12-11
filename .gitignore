@@ -1,0 +1,18 @@
+# Local Python / ML artifacts & raw databases (NEVER commit plaintext business data)
+.venv/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.pkl
+backend/__pycache__/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# Node / Vite build outputs
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db
