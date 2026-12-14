@@ -9,8 +9,8 @@ const OUT_DIR = path.join(ROOT, "frontend", "public");
 const OUT_PATH = path.join(OUT_DIR, "snapshot.enc.json");
 
 const passcode = process.env.SNAPSHOT_PASSCODE;
-if (!passcode || passcode.length < 6) {
-  console.error("ERROR: Please set SNAPSHOT_PASSCODE env var (min 6 chars).");
+if (!passcode || passcode.length < 4) {
+  console.error("ERROR: Please set SNAPSHOT_PASSCODE env var (min 4 chars).");
   process.exit(1);
 }
 
