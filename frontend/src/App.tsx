@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import {
   Database,
   Flame,
@@ -11,10 +11,12 @@ import { api, detectRuntimeMode, isStaticMode } from "./api";
 import { lockStaticBundle, unlockStaticSnapshot } from "./staticStore";
 import type { OverviewResponse } from "./types";
 import { SurgeRadarView } from "./components/SurgeRadarView";
-import { StyleCollectorView } from "./components/StyleCollectorView";
-import { ModelLabView } from "./components/ModelLabView";
-import { DataFusionView } from "./components/DataFusionView";
 import { UnlockGate } from "./components/UnlockGate";
+
+// 雷达首页无需下载详情页和模型实验室的图表库。
+const StyleCollectorView = lazy(() => import("./components/StyleCollectorView").then(m => ({ default: m.StyleCollectorView })));
+const ModelLabView = lazy(() => import("./components/ModelLabView").then(m => ({ default: m.ModelLabView })));
+const DataFusionView = lazy(() => import("./components/DataFusionView").then(m => ({ default: m.DataFusionView })));
 
 type TabId = "radar" | "collector" | "model" | "fusion";
 
@@ -172,21 +174,23 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
-        {tab === "radar" && (
-          <SurgeRadarView overview={overview} onSelectStyle={handleOpenStyle} />
-        )}
-        {tab === "collector" && selectedStyle && (
-          <StyleCollectorView
-            styleNo={selectedStyle}
-            onSelectStyle={setSelectedStyle}
-            onBack={() => setTab("radar")}
-            onAnnotationChanged={loadInitialData}
-          />
-        )}
-        {tab === "model" && <ModelLabView onModelTrained={loadInitialData} />}
-        {tab === "fusion" && (
-          <DataFusionView overview={overview} onDataUpdated={loadInitialData} />
-        )}
+        <Suspense fallback={<p role="status" className="py-6 text-center text-sm text-slate-500">正在加载页面…</p>}>
+          {tab === "radar" && (
+            <SurgeRadarView overview={overview} onSelectStyle={handleOpenStyle} />
+          )}
+          {tab === "collector" && selectedStyle && (
+            <StyleCollectorView
+              styleNo={selectedStyle}
+              onSelectStyle={setSelectedStyle}
+              onBack={() => setTab("radar")}
+              onAnnotationChanged={loadInitialData}
+            />
+          )}
+          {tab === "model" && <ModelLabView onModelTrained={loadInitialData} />}
+          {tab === "fusion" && (
+            <DataFusionView overview={overview} onDataUpdated={loadInitialData} />
+          )}
+        </Suspense>
       </main>
     </div>
   );
